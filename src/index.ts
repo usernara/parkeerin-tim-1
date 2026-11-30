@@ -10,7 +10,7 @@ import * as readlineSync from "readline-sync"
 interface Parkir {
   id: string; // kode unik, contoh "PKR-001"
   platNomor: string; // plat nomor kendaraan
-  jenisKendaraan: number; // kode jenis kendaraan (1 = Motor, 2 = Mobil, 3 = Lainnya)
+  jenisKendaraan: number; // kode jenis kendaraan (1 = Motor, 2 = Mobil, 3 = Bus/Truk)
   lamaParkir: number; // lama parkir dalam jam
   hariParkir: number; // kode hari parkir (1 sampai 7)
   member: boolean; // true jika pelanggan adalah member
@@ -19,13 +19,12 @@ interface Parkir {
 }
 
 // Array penyimpanan seluruh data parkir, berisi 5 data awal (seed data)
-// Catatan: nilai totalBayar masih sementara, nanti disesuaikan dengan fungsi perhitungan
 const dataParkir: Parkir[] = [
-  { id: "PKR-001", platNomor: "N 1234 AB", jenisKendaraan: 1, lamaParkir: 2, hariParkir: 1, member: false, karcisHilang: false, totalBayar: 4000 },
-  { id: "PKR-002", platNomor: "N 5678 CD", jenisKendaraan: 2, lamaParkir: 3, hariParkir: 2, member: true, karcisHilang: false, totalBayar: 9000 },
-  { id: "PKR-003", platNomor: "L 9012 EF", jenisKendaraan: 1, lamaParkir: 5, hariParkir: 6, member: false, karcisHilang: true, totalBayar: 15000 },
-  { id: "PKR-004", platNomor: "AG 3456 GH", jenisKendaraan: 2, lamaParkir: 1, hariParkir: 7, member: false, karcisHilang: false, totalBayar: 5000 },
-  { id: "PKR-005", platNomor: "N 7890 IJ", jenisKendaraan: 3, lamaParkir: 4, hariParkir: 3, member: true, karcisHilang: false, totalBayar: 12000 },
+  { id: "PKR-001", platNomor: "N 1234 AB", jenisKendaraan: 1, lamaParkir: 2, hariParkir: 1, member: false, karcisHilang: false, totalBayar: 3000 },
+  { id: "PKR-002", platNomor: "N 5678 CD", jenisKendaraan: 2, lamaParkir: 3, hariParkir: 2, member: true, karcisHilang: false, totalBayar: 6000 },
+  { id: "PKR-003", platNomor: "L 9012 EF", jenisKendaraan: 1, lamaParkir: 5, hariParkir: 6, member: false, karcisHilang: true, totalBayar: 19000 },
+  { id: "PKR-004", platNomor: "AG 3456 GH", jenisKendaraan: 2, lamaParkir: 1, hariParkir: 7, member: false, karcisHilang: false, totalBayar: 7000 },
+  { id: "PKR-005", platNomor: "N 7890 IJ", jenisKendaraan: 3, lamaParkir: 4, hariParkir: 3, member: true, karcisHilang: false, totalBayar: 16000 },
 ];
 
 // ===== BAGIAN 2: FUNGSI BANTU VALIDASI INPUT =====
@@ -41,13 +40,170 @@ function validasiAngka(teks: string): boolean {
   return validasiTeks(teks) && !isNaN(angka) && angka >= 0;
 }
 
-// ===== BAGIAN 3: FITUR CREATE (Nara - dikerjakan di Progress 3) =====
-// Fungsi tambah data parkir akan ditulis di sini
+// ===== BAGIAN 3: PERHITUNGAN TARIF DAN FITUR CREATE (Nara) =====
+// Menghitung total bayar parkir sesuai aturan tarif, hasilnya dibulatkan ke bawah kelipatan 500
+function hitungTarif(
+  jenisKendaraan: number, // 1 = Motor, 2 = Mobil, 3 = Bus/Truk
+  lamaParkir: number, // lama parkir dalam jam
+  hariParkir: number, // 1 = Senin ... 5 = Jumat, 6 = Sabtu, 7 = Minggu
+  member: boolean, // true jika pelanggan member
+  karcisHilang: boolean // true jika karcis hilang
+): number {
+  let tarifJamPertama: number;
+  let tarifJamLanjut: number;
+  let tarifMaksimum: number;
 
+  // SWITCH 1: tentukan tarif dasar berdasarkan jenis kendaraan
+  switch (jenisKendaraan) {
+    case 1: // Motor
+      tarifJamPertama = 2000;
+      tarifJamLanjut = 1000;
+      tarifMaksimum = 8000;
+      break;
+    case 2: // Mobil
+      tarifJamPertama = 4000;
+      tarifJamLanjut = 2000;
+      tarifMaksimum = 20000;
+      break;
+    default: // Bus/Truk
+      tarifJamPertama = 8000;
+      tarifJamLanjut = 4000;
+      tarifMaksimum = 40000;
+  }
+
+  // IF bersarang 3 tingkat: mobil, parkir lebih dari 9 jam, dan akhir pekan -> tarif maksimum naik 5000
+  if (jenisKendaraan === 2) {
+    if (lamaParkir > 9) {
+      if (hariParkir === 6 || hariParkir === 7) {
+        tarifMaksimum += 5000;
+      }
+    }
+  }
+
+  // SWITCH 2: tentukan biaya tambahan sesuai hari parkir
+  let biayaHari: number;
+  switch (hariParkir) {
+    case 5: // Jumat
+      biayaHari = 2000;
+      break;
+    case 6: // Sabtu
+    case 7: // Minggu
+      biayaHari = 3000;
+      break;
+    default: // Senin sampai Kamis
+      biayaHari = 0;
+  }
+
+  // Hitung biaya parkir: 1 jam = tarif jam pertama, 2-5 jam = bertingkat (maks. tarif maksimum), lebih dari 5 jam = tarif maksimum
+  const hargaPerJam: number = tarifJamPertama + (lamaParkir - 1) * tarifJamLanjut;
+  let biayaParkir: number;
+  if (lamaParkir === 1) {
+    biayaParkir = tarifJamPertama;
+  } else if (lamaParkir <= 5 && hargaPerJam <= tarifMaksimum) {
+    biayaParkir = hargaPerJam;
+  } else {
+    biayaParkir = tarifMaksimum;
+  }
+
+  let total: number = biayaParkir + biayaHari;
+
+  if (karcisHilang) {
+    // Karcis hilang: kena denda dan tidak mendapat diskon
+    total += 10000;
+  } else if (member && lamaParkir >= 2) {
+    // Member parkir minimal 2 jam: diskon 20%
+    const diskon: number = (total * 20) / 100;
+    total -= diskon;
+    // Bonus potongan jika total setelah diskon masih >= 20000
+    if (total >= 20000) {
+      total -= 2000;
+    }
+  }
+
+  // Pembulatan ke bawah kelipatan 500
+  return total - (total % 500);
+}
+
+// Membaca teks dari pengguna, diulang sampai tidak kosong
+function bacaTeksTidakKosong(pesan: string): string {
+  let masukan: string = readlineSync.question(pesan).trim();
+  while (!validasiTeks(masukan)) {
+    console.log("Input tidak boleh kosong!");
+    masukan = readlineSync.question(pesan).trim();
+  }
+  return masukan;
+}
+
+// Membaca angka bulat dalam rentang min-max, diulang sampai valid (menolak kosong, huruf, negatif, di luar rentang)
+function bacaAngkaRentang(pesan: string, min: number, max: number): number {
+  let hasil: number = 0;
+  let valid: boolean = false;
+
+  while (!valid) {
+    const masukan: string = readlineSync.question(pesan);
+    if (!validasiTeks(masukan)) {
+      console.log("Input tidak boleh kosong!");
+    } else if (isNaN(Number(masukan))) {
+      console.log("Input harus berupa angka!");
+    } else if (Number(masukan) < 0) {
+      console.log("Input tidak boleh negatif!");
+    } else if (!Number.isInteger(Number(masukan)) || Number(masukan) < min || Number(masukan) > max) {
+      console.log(`Input harus berupa angka bulat ${min} sampai ${max}!`);
+    } else {
+      hasil = Number(masukan);
+      valid = true;
+    }
+  }
+  return hasil;
+}
+
+// Membaca jawaban Y/N dari pengguna, mengembalikan true jika Y
+function bacaYaTidak(pesan: string): boolean {
+  let jawaban: string = readlineSync.question(`${pesan} (Y/N): `).trim().toUpperCase();
+  while (jawaban !== "Y" && jawaban !== "N") {
+    console.log("Jawab dengan Y atau N!");
+    jawaban = readlineSync.question(`${pesan} (Y/N): `).trim().toUpperCase();
+  }
+  return jawaban === "Y";
+}
+
+// Mengecek apakah id sudah dipakai (huruf besar/kecil dianggap sama)
+function idSudahAda(data: Parkir[], id: string): boolean {
+  return data.some(item => item.id.toLowerCase() === id.toLowerCase());
+}
+
+// Membaca id baru dari pengguna, diulang sampai tidak kosong dan belum dipakai
+function bacaIdBaru(data: Parkir[]): string {
+  let id: string = bacaTeksTidakKosong("ID (contoh PKR-006): ");
+  while (idSudahAda(data, id)) {
+    console.log("ID sudah dipakai! Gunakan ID lain.");
+    id = bacaTeksTidakKosong("ID (contoh PKR-006): ");
+  }
+  return id;
+}
+
+// FITUR CREATE: input semua properti, validasi, hitung total bayar, lalu simpan ke array
+function tambahData(data: Parkir[]): void {
+  console.log("\n--- TAMBAH DATA PARKIR ---");
+  const id: string = bacaIdBaru(data);
+  const platNomor: string = bacaTeksTidakKosong("Plat nomor: ").toUpperCase();
+  const jenisKendaraan: number = bacaAngkaRentang("Jenis kendaraan (1 = Motor, 2 = Mobil, 3 = Bus/Truk): ", 1, 3);
+  const lamaParkir: number = bacaAngkaRentang("Lama parkir dalam jam (1-24): ", 1, 24);
+  const hariParkir: number = bacaAngkaRentang("Hari parkir (1 = Senin ... 7 = Minggu): ", 1, 7);
+  const member: boolean = bacaYaTidak("Member?");
+  const karcisHilang: boolean = bacaYaTidak("Karcis hilang?");
+
+  // total bayar dihitung otomatis dari aturan tarif
+  const totalBayar: number = hitungTarif(jenisKendaraan, lamaParkir, hariParkir, member, karcisHilang);
+
+  const dataBaru: Parkir = { id, platNomor, jenisKendaraan, lamaParkir, hariParkir, member, karcisHilang, totalBayar };
+  data.push(dataBaru);
+  console.log(`Data berhasil ditambahkan. Total bayar: Rp${totalBayar}`);
+}
 
 // ===== BAGIAN 4: FITUR READ, UPDATE, DAN PERHITUNGAN (Hafiz) =====
 const namaJenis = (kode: number): string =>
-  kode === 1 ? "Motor" : kode === 2 ? "Mobil" : "Lainnya";
+  kode === 1 ? "Motor" : kode === 2 ? "Mobil" : "Bus/Truk";
 
 // ===== READ =====
 function tampilSemua(data: Parkir[]): void {
@@ -129,8 +285,7 @@ function tampilRingkasan(data: Parkir[]): void {
 // Fungsi hapus data dan cari data akan ditulis di sini
 
 
-// ===== BAGIAN 6: MENU UTAMA (Nara) =====
-
+// ===== BAGIAN 6: MENU UTAMA =====
 // Menampilkan daftar menu ke layar
 function tampilkanMenu(): void {
   console.log("\n===== PARKEERIN =====");
@@ -164,7 +319,7 @@ function jalankanProgram(): void {
 
     switch (pilihan) {
       case 1:
-        console.log("Fitur Tambah data belum tersedia.");
+        tambahData(dataParkir);
         break;
       case 2:
         console.log("Fitur Lihat data belum tersedia.");
