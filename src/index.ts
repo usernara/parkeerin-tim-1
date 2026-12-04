@@ -377,7 +377,7 @@ function tampilRingkasan(data: Parkir[]): void {
 function hapusData(data: Parkir[]): void {
   console.log("\n--- HAPUS DATA PARKIR ---");
   if (data.length === 0) {
-    console.log("Data kosong, tidak ada yang dapat dihapus.");
+    console.log("Data kosong, tidak ada yang bisa dihapus.");
     return;
   }
 
