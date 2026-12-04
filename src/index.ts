@@ -167,6 +167,45 @@ function bacaYaTidak(pesan: string): boolean {
   return jawaban === "Y";
 }
 
+// Meminta teks opsional; input kosong mempertahankan nilai yang sudah tersimpan.
+function bacaTeksOpsional(pesan: string, nilaiLama: string): string {
+  const masukan: string = readlineSync.question(pesan).trim();
+  return validasiTeks(masukan) ? masukan : nilaiLama;
+}
+
+// Meminta angka opsional dengan validasi rentang; input kosong mempertahankan nilai lama.
+function bacaAngkaOpsional(pesan: string, min: number, max: number, nilaiLama: number): number {
+  let hasil: number = nilaiLama;
+  let valid: boolean = false;
+
+  while (!valid) {
+    const masukan: string = readlineSync.question(pesan);
+    if (!validasiTeks(masukan)) {
+      valid = true;
+    } else if (isNaN(Number(masukan))) {
+      console.log("Input harus berupa angka!");
+    } else if (Number(masukan) < 0) {
+      console.log("Input tidak boleh negatif!");
+    } else if (!Number.isInteger(Number(masukan)) || Number(masukan) < min || Number(masukan) > max) {
+      console.log(`Input harus berupa angka bulat ${min} sampai ${max}!`);
+    } else {
+      hasil = Number(masukan);
+      valid = true;
+    }
+  }
+  return hasil;
+}
+
+// Meminta jawaban Y/N opsional; input kosong mempertahankan nilai boolean yang lama.
+function bacaYaTidakOpsional(pesan: string, nilaiLama: boolean): boolean {
+  let jawaban: string = readlineSync.question(`${pesan} (Y/N, kosongkan untuk melewati): `).trim().toUpperCase();
+  while (jawaban !== "" && jawaban !== "Y" && jawaban !== "N") {
+    console.log("Jawab dengan Y atau N, atau kosongkan untuk melewati!");
+    jawaban = readlineSync.question(`${pesan} (Y/N, kosongkan untuk melewati): `).trim().toUpperCase();
+  }
+  return jawaban === "" ? nilaiLama : jawaban === "Y";
+}
+
 // Mengecek apakah id sudah dipakai (huruf besar/kecil dianggap sama)
 function idSudahAda(data: Parkir[], id: string): boolean {
   return data.some(item => item.id.toLowerCase() === id.toLowerCase());
@@ -257,23 +296,48 @@ function lihatData(data: Parkir[]): void {
 }
 
 // ===== UPDATE =====
-// Memperbarui plat nomor dan lama parkir berdasarkan id
-function updateData(
-  data: Parkir[],
-  id: string,
-  platBaru: string,
-  lamaBaru: number
-): void {
-  // Cari posisi data di dalam array (-1 jika tidak ada)
-  const index = data.findIndex(item => item.id.toLowerCase() === id.toLowerCase());
-  const target = data[index];
-  if (index === -1 || !target) {
-    console.log("Id tidak ditemukan.");
+// Memperbarui data yang dipilih berdasarkan ID; kolom kosong tidak mengubah nilai lama.
+function updateData(data: Parkir[]): void {
+  console.log("\n--- UBAH DATA PARKIR ---");
+  if (data.length === 0) {
+    console.log("Data kosong, tidak ada yang dapat diubah.");
     return;
   }
-  // Timpa nilai lama dengan nilai baru
-  target.platNomor = platBaru;
-  target.lamaParkir = lamaBaru;
+
+  // Tampilkan daftar beserta ID agar pengguna tahu data mana yang bisa dipilih.
+  tampilSemua(data);
+  const id: string = bacaTeksTidakKosong("Masukkan ID data yang ingin diubah: ");
+  const target = data.find(item => item.id.toLowerCase() === id.toLowerCase());
+  if (!target) {
+    console.log("Data dengan ID tersebut tidak ditemukan.");
+    return;
+  }
+
+  // Tampilkan seluruh nilai saat ini agar pengguna dapat menentukan kolom yang perlu diubah.
+  console.log("\nNilai data saat ini:");
+  tampilDetail(data, target.id);
+  console.log("\nKosongkan kolom yang tidak ingin diubah.");
+
+  target.platNomor = bacaTeksOpsional("Plat nomor baru: ", target.platNomor).toUpperCase();
+  target.jenisKendaraan = bacaAngkaOpsional(
+    "Jenis kendaraan baru (1 = Motor, 2 = Mobil, 3 = Bus/Truk): ",
+    1,
+    3,
+    target.jenisKendaraan
+  );
+  target.lamaParkir = bacaAngkaOpsional("Lama parkir baru (1-24 jam): ", 1, 24, target.lamaParkir);
+  target.hariParkir = bacaAngkaOpsional("Hari parkir baru (1 = Senin ... 7 = Minggu): ", 1, 7, target.hariParkir);
+  target.member = bacaYaTidakOpsional("Status member baru?", target.member);
+  target.karcisHilang = bacaYaTidakOpsional("Status karcis hilang baru?", target.karcisHilang);
+
+  // Hitung ulang pembayaran supaya perubahan pada data tarif langsung tercermin.
+  target.totalBayar = hitungTarif(
+    target.jenisKendaraan,
+    target.lamaParkir,
+    target.hariParkir,
+    target.member,
+    target.karcisHilang
+  );
   console.log("Data berhasil diperbarui.");
 }
 
@@ -309,7 +373,36 @@ function tampilRingkasan(data: Parkir[]): void {
 
 
 // ===== BAGIAN 5: FITUR DELETE DAN SEARCH (Haikal) =====
-// Fungsi hapus data dan cari data akan ditulis di sini
+// Menghapus data berdasarkan ID setelah menampilkan data dan meminta konfirmasi pengguna.
+function hapusData(data: Parkir[]): void {
+  console.log("\n--- HAPUS DATA PARKIR ---");
+  if (data.length === 0) {
+    console.log("Data kosong, tidak ada yang dapat dihapus.");
+    return;
+  }
+
+  // Tampilkan daftar beserta ID sebelum meminta data yang akan dihapus.
+  tampilSemua(data);
+  const id: string = bacaTeksTidakKosong("Masukkan ID data yang ingin dihapus: ");
+  const index: number = data.findIndex(item => item.id.toLowerCase() === id.toLowerCase());
+  const target = data[index];
+  if (index === -1 || !target) {
+    console.log("Data dengan ID tersebut tidak ditemukan.");
+    return;
+  }
+
+  // Tampilkan detail agar pengguna memastikan data yang akan dihapus sudah benar.
+  console.log("\nData yang akan dihapus:");
+  tampilDetail(data, target.id);
+  if (!bacaYaTidak("Yakin ingin menghapus data ini?")) {
+    console.log("Penghapusan dibatalkan.");
+    return;
+  }
+
+  // Hapus satu elemen berdasarkan indeks agar isi array tetap konsisten.
+  data.splice(index, 1);
+  console.log("Data berhasil dihapus.");
+}
 
 
 // ===== BAGIAN 6: MENU UTAMA =====
@@ -352,10 +445,10 @@ function jalankanProgram(): void {
         lihatData(dataParkir);
         break;
       case 3:
-        console.log("Fitur Ubah data belum tersedia.");
+        updateData(dataParkir);
         break;
       case 4:
-        console.log("Fitur Hapus data belum tersedia.");
+        hapusData(dataParkir);
         break;
       case 5:
         console.log("Fitur Cari data belum tersedia.");
