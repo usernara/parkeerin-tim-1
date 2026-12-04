@@ -202,26 +202,31 @@ function tambahData(data: Parkir[]): void {
 }
 
 // ===== BAGIAN 4: FITUR READ, UPDATE, DAN PERHITUNGAN (Hafiz) =====
+// Mengubah kode jenis kendaraan menjadi nama (1 = Motor, 2 = Mobil, lainnya = Bus/Truk)
 const namaJenis = (kode: number): string =>
   kode === 1 ? "Motor" : kode === 2 ? "Mobil" : "Bus/Truk";
 
 // ===== READ =====
+// Menampilkan ringkasan semua data parkir, satu baris per kendaraan
 function tampilSemua(data: Parkir[]): void {
+  // Hentikan fungsi jika belum ada data
   if (data.length === 0) {
     console.log("Data kosong.");
     return;
   }
   for (let i = 0; i < data.length; i++) {
     const p = data[i];
-    if (!p) continue;
+    if (!p) continue; // lewati jika elemen tidak ada
     console.log(
       `${i + 1}. ${p.id} | ${p.platNomor} | ${namaJenis(p.jenisKendaraan)} | ${p.lamaParkir} jam | Rp${p.totalBayar}`
     );
   }
 }
 
+// Menampilkan detail satu data berdasarkan id (tidak membedakan huruf besar/kecil)
 function tampilDetail(data: Parkir[], id: string): void {
   const p = data.find(item => item.id.toLowerCase() === id.toLowerCase());
+  // Beri pesan jika id tidak ditemukan
   if (!p) {
     console.log("Data dengan id tersebut tidak ditemukan.");
     return;
@@ -236,31 +241,51 @@ function tampilDetail(data: Parkir[], id: string): void {
   console.log(`Total Bayar   : Rp${p.totalBayar}`);
 }
 
+// Fitur Read lengkap: tampilkan semua data, lalu detail per id berulang sampai input dikosongkan
+function lihatData(data: Parkir[]): void {
+  console.log("\n--- DAFTAR DATA PARKIR ---");
+  tampilSemua(data);
+  // Tidak ada data, tidak perlu menanyakan id
+  if (data.length === 0) return;
+
+  let id: string = readlineSync.question("\nMasukkan ID untuk detail (kosongkan untuk kembali): ").trim();
+  while (validasiTeks(id)) {
+    console.log("\n--- DETAIL DATA ---");
+    tampilDetail(data, id);
+    id = readlineSync.question("\nMasukkan ID lain (kosongkan untuk kembali): ").trim();
+  }
+}
+
 // ===== UPDATE =====
+// Memperbarui plat nomor dan lama parkir berdasarkan id
 function updateData(
   data: Parkir[],
   id: string,
   platBaru: string,
   lamaBaru: number
 ): void {
+  // Cari posisi data di dalam array (-1 jika tidak ada)
   const index = data.findIndex(item => item.id.toLowerCase() === id.toLowerCase());
   const target = data[index];
   if (index === -1 || !target) {
     console.log("Id tidak ditemukan.");
     return;
   }
+  // Timpa nilai lama dengan nilai baru
   target.platNomor = platBaru;
   target.lamaParkir = lamaBaru;
   console.log("Data berhasil diperbarui.");
 }
 
 // ===== PERHITUNGAN (return nilai) =====
+// Menjumlahkan total bayar seluruh data menggunakan reduce
 function hitungTotalPendapatan(data: Parkir[]): number {
   return data.reduce((total, item) => total + item.totalBayar, 0);
 }
 
+// Menghitung rata-rata total bayar, bernilai 0 jika data kosong
 function hitungRataRata(data: Parkir[]): number {
-  if (data.length === 0) return 0;
+  if (data.length === 0) return 0; // hindari pembagian dengan nol
   let total = 0;
   for (let i = 0; i < data.length; i++) {
     total += data[i]?.totalBayar ?? 0;
@@ -268,11 +293,13 @@ function hitungRataRata(data: Parkir[]): number {
   return total / data.length;
 }
 
+// Menghitung banyaknya kendaraan dengan kode jenis tertentu
 function hitungJumlahPerJenis(data: Parkir[], kode: number): number {
   return data.filter(item => item.jenisKendaraan === kode).length;
 }
 
 // ===== VOID (tampil) =====
+// Menampilkan total pendapatan, rata-rata bayar, serta jumlah motor dan mobil
 function tampilRingkasan(data: Parkir[]): void {
   console.log(`Total pendapatan : Rp${hitungTotalPendapatan(data)}`);
   console.log(`Rata-rata bayar  : Rp${hitungRataRata(data)}`);
@@ -322,7 +349,7 @@ function jalankanProgram(): void {
         tambahData(dataParkir);
         break;
       case 2:
-        console.log("Fitur Lihat data belum tersedia.");
+        lihatData(dataParkir);
         break;
       case 3:
         console.log("Fitur Ubah data belum tersedia.");
