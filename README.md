@@ -16,7 +16,7 @@ Seluruh data disimpan di memori (array) dan diawali 5 data contoh (seed).
 - Read: tampil seluruh data, detail per ID, pesan khusus jika data kosong
 - Update: ubah data berdasarkan ID, kolom kosong tidak mengubah nilai lama, total bayar dihitung ulang
 - Delete: hapus data berdasarkan ID dengan konfirmasi (Y/N)
-- Search: cari berdasarkan plat nomor (tidak sensitif huruf besar/kecil) + 1 filter tambahan (dalam pengerjaan, Progress 6)
+- Search: cari data berdasarkan plat nomor (tidak sensitif huruf besar/kecil) dengan filter tambahan <jenis kendaraan / status member>, menampilkan jumlah hasil dan pesan jika tidak ada yang cocok
 
 ## Cara Instal dan Menjalankan
 
@@ -72,9 +72,9 @@ Setiap fitur digabung ke `develop` lewat Pull Request yang di-review anggota lai
 - [x] Merge `develop` ke `main`
 
 ### Progress 6 (Senin, 7 Des): Search dan Integrasi Materi
-- [ ] Fitur Search: kata kunci plat nomor + 1 filter tambahan + jumlah hasil (@haikalkasep)
-- [ ] Pelengkapan tabel 3.1 laporan dan Screenshot 6 (semua anggota)
-- [ ] Merge `develop` ke `main`
+- [x] Fitur Search: kata kunci plat nomor + 1 filter tambahan + jumlah hasil (@haikalkasep)
+- [x] Pelengkapan tabel 3.1 laporan dan Screenshot 6 (semua anggota)
+- [x] Merge `develop` ke `main`
 
 ### Progress 7 (Jumat, 11 Des): Finalisasi
 - [ ] Code freeze, laporan `.docx` final, README final (semua anggota)
@@ -87,7 +87,7 @@ Setiap fitur digabung ke `develop` lewat Pull Request yang di-review anggota lai
 |------|-----|-------------|---------------------|--------------------|
 | Maulidina Zairah | 263140700111034 | [@usernara](https://github.com/usernara) | Fondasi, Menu, Create | [PR #6](https://github.com/usernara/parkeerin-tim-1/pull/6) |
 | Hafiz Nova Dwi Pranata | 263140700111038 | [@HafizNova](https://github.com/HafizNova) | Read, Update, Perhitungan | [PR #8](https://github.com/usernara/parkeerin-tim-1/pull/8) |
-| Haikal Adelia Putra | 263140700111003 | [@haikalkasep](https://github.com/haikalkasep) | Delete, Search, Flowchart | [PR #10](https://github.com/usernara/parkeerin-tim-1/pull/10) |
+| Haikal Adelia Putra | 263140700111003 | [@haikalkasep](https://github.com/haikalkasep) | Delete, Search, Flowchart | [PR #10](https://github.com/usernara/parkeerin-tim-1/pull/10) | [PR #13] (https://github.com/usernara/parkeerin-tim-1/pull/13)
 
 ## Dokumen Laporan
 
