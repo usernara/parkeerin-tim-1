@@ -404,6 +404,84 @@ function hapusData(data: Parkir[]): void {
   console.log("Data berhasil dihapus.");
 }
 
+// Membaca nilai numerik non-negatif untuk batas rentang harga.
+function bacaNilaiNonNegatif(pesan: string): number {
+  while (true) {
+    const masukan: string = readlineSync.question(pesan).trim();
+    const nilai: number = Number(masukan);
+    if (validasiTeks(masukan) && Number.isFinite(nilai) && nilai >= 0) {
+      return nilai;
+    }
+    console.log("Masukkan angka yang valid dan tidak negatif!");
+  }
+}
+
+// Mencari data berdasarkan kata kunci dan minimal satu filter tambahan.
+function cariData(data: Parkir[]): void {
+  console.log("\n--- CARI DATA PARKIR ---");
+  if (data.length === 0) {
+    console.log("Data kosong, tidak ada yang bisa dicari.");
+    return;
+  }
+
+  const kataKunci: string = bacaTeksTidakKosong("Masukkan kata kunci (ID, plat nomor, atau jenis kendaraan): ")
+    .toLowerCase();
+
+  console.log("\nPilih minimal satu filter tambahan:");
+  let pakaiJenis: boolean;
+  let pakaiRentangHarga: boolean;
+  let pakaiStatusMember: boolean;
+  do {
+    pakaiJenis = bacaYaTidak("Filter berdasarkan jenis kendaraan?");
+    pakaiRentangHarga = bacaYaTidak("Filter berdasarkan rentang total bayar?");
+    pakaiStatusMember = bacaYaTidak("Filter berdasarkan status member?");
+    if (!pakaiJenis && !pakaiRentangHarga && !pakaiStatusMember) {
+      console.log("Pilih setidaknya satu filter tambahan.");
+    }
+  } while (!pakaiJenis && !pakaiRentangHarga && !pakaiStatusMember);
+
+  let jenis: number = 0;
+  if (pakaiJenis) {
+    jenis = bacaAngkaRentang("Jenis kendaraan (1 = Motor, 2 = Mobil, 3 = Bus/Truk): ", 1, 3);
+  }
+
+  let hargaMinimum: number = 0;
+  let hargaMaksimum: number = 0;
+  if (pakaiRentangHarga) {
+    hargaMinimum = bacaNilaiNonNegatif("Total bayar minimum (Rp): ");
+    hargaMaksimum = bacaNilaiNonNegatif("Total bayar maksimum (Rp): ");
+    while (hargaMaksimum < hargaMinimum) {
+      console.log("Batas maksimum tidak boleh lebih kecil dari batas minimum.");
+      hargaMaksimum = bacaNilaiNonNegatif("Total bayar maksimum (Rp): ");
+    }
+  }
+
+  const statusMember: boolean = pakaiStatusMember
+    ? bacaYaTidak("Cari data pelanggan member?")
+    : false;
+
+  const hasil: Parkir[] = data.filter(item => {
+    const cocokKataKunci = [
+      item.id,
+      item.platNomor,
+      namaJenis(item.jenisKendaraan),
+    ].some(teks => teks.toLowerCase().includes(kataKunci));
+    const cocokJenis = !pakaiJenis || item.jenisKendaraan === jenis;
+    const cocokRentangHarga = !pakaiRentangHarga
+      || (item.totalBayar >= hargaMinimum && item.totalBayar <= hargaMaksimum);
+    const cocokStatusMember = !pakaiStatusMember || item.member === statusMember;
+    return cocokKataKunci && cocokJenis && cocokRentangHarga && cocokStatusMember;
+  });
+
+  if (hasil.length === 0) {
+    console.log("Data yang cocok tidak ditemukan.");
+    return;
+  }
+
+  console.log(`\nDitemukan ${hasil.length} data yang cocok:`);
+  tampilSemua(hasil);
+}
+
 
 // ===== BAGIAN 6: MENU UTAMA =====
 // Menampilkan daftar menu ke layar
@@ -451,7 +529,7 @@ function jalankanProgram(): void {
         hapusData(dataParkir);
         break;
       case 5:
-        console.log("Fitur Cari data belum tersedia.");
+        cariData(dataParkir);
         break;
       case 0:
         console.log("Terima kasih, program selesai.");
