@@ -112,7 +112,9 @@ function hitungTarif(
     total += 10000;
   } else if (member && lamaParkir >= 2) {
     // Member parkir minimal 2 jam: diskon 20%
-    const diskon: number = (total * 20) / 100;
+    let diskon: number = total;
+    diskon *= 20;
+    diskon /= 100;
     total -= diskon;
     // Bonus potongan jika total setelah diskon masih >= 20000
     if (total >= 20000) {
@@ -479,7 +481,9 @@ function cariData(data: Parkir[]): void {
   }
 
   console.log(`\nDitemukan ${hasil.length} data yang cocok:`);
-  tampilSemua(hasil);
+  hasil.forEach((item, i) => console.log(
+    `${i + 1}. ${item.id} | ${item.platNomor} | ${namaJenis(item.jenisKendaraan)} | ${item.lamaParkir} jam | Rp${item.totalBayar}`
+  ));
 }
 
 
