@@ -65,7 +65,8 @@ function hitungTarif(
       tarifJamLanjut = 2000;
       tarifMaksimum = 20000;
       break;
-    default: // Bus/Truk
+    case 3: // Bus/Truk
+    default: // jenis lain diperlakukan sebagai Bus/Truk
       tarifJamPertama = 8000;
       tarifJamLanjut = 4000;
       tarifMaksimum = 40000;
