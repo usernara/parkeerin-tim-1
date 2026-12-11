@@ -77,22 +77,25 @@ Setiap fitur digabung ke `develop` lewat Pull Request yang di-review anggota lai
 - [x] Merge `develop` ke `main`
 
 ### Progress 7 (Jumat, 11 Des): Finalisasi
-- [ ] Code freeze, laporan `.docx` final, README final (semua anggota)
-- [ ] Screenshot hasil program dan bukti kontribusi GitHub
-- [ ] Merge final `develop` ke `main`
+- [x] Code freeze, laporan `.docx` final, README final (semua anggota)
+- [x] Screenshot hasil program dan bukti kontribusi GitHub
+- [x] Merge final `develop` ke `main`
 
 ## Tabel Kontribusi
 
 | Nama | NIM | Akun GitHub | Fitur / Bagian Kode | Pull Request Utama |
 |------|-----|-------------|---------------------|--------------------|
-| Maulidina Zairah | 263140700111034 | [@usernara](https://github.com/usernara) | Fondasi, Menu, Create | [PR #6](https://github.com/usernara/parkeerin-tim-1/pull/6) |
+| Maulidina Zairah | 263140700111034 | [@usernara](https://github.com/usernara) | Fondasi, Menu, Create | [PR #6](https://github.com/usernara/parkeerin-tim-1/pull/6), [PR #20](https://github.com/usernara/parkeerin-tim-1/pull/20) |
 | Hafiz Nova Dwi Pranata | 263140700111038 | [@HafizNova](https://github.com/HafizNova) | Read, Update, Perhitungan | [PR #8](https://github.com/usernara/parkeerin-tim-1/pull/8) |
-| Haikal Adelia Putra | 263140700111003 | [@haikalkasep](https://github.com/haikalkasep) | Delete, Search, Flowchart | [PR #10](https://github.com/usernara/parkeerin-tim-1/pull/10) | [PR #13] (https://github.com/usernara/parkeerin-tim-1/pull/13)
+| Haikal Adelia Putra | 263140700111003 | [@haikalkasep](https://github.com/haikalkasep) | Delete, Search, Flowchart | [PR #10](https://github.com/usernara/parkeerin-tim-1/pull/10), [PR #13] (https://github.com/usernara/parkeerin-tim-1/pull/13) |
 
 ## Dokumen Laporan
-
 - [Laporan UAS (Word)](docs/UAS_T1B_Kelompok-01.docx)
 
 ## Screenshot
+<img width="429" height="417" alt="image" src="https://github.com/user-attachments/assets/e769ad4b-d330-4fe0-b5e6-b5cbbd2d158c"/>
+<img width="439" height="564" alt="image" src="https://github.com/user-attachments/assets/b23043ea-f4d7-4f53-8038-17d72ac0ce01"/>
+<img width="417" height="568" alt="image" src="https://github.com/user-attachments/assets/ba5f708e-3c7c-4b9b-84ef-5233a4db7f44"/>
+<img width="419" height="518" alt="image" src="https://github.com/user-attachments/assets/1f70d00f-f22c-4396-b4cc-885fbd8e0312" />
 
-<!-- Isi di Progress 7: menu utama, Create, Read, Update, Delete, Search -->
+
